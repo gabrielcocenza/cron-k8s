@@ -1,0 +1,34 @@
+name: juju-k8s
+base: bare
+build-base: ubuntu@24.04
+version: '3.6.8'
+summary: Juju K8s operator lifecycle manager client
+description: |
+  A chiselled rock packaging the Juju CLI binary for Kubernetes.
+  Equivalent to the project's Dockerfile but built with Rockcraft
+  for a minimal, secure, OCI-compliant image.
+license: AGPL-3.0
+platforms:
+  amd64:
+
+# Override Pebble's default entrypoint — juju is a CLI tool, not a daemon
+entrypoint-command: /usr/local/bin/juju
+
+parts:
+  juju:
+    plugin: dump
+    source: https://launchpad.net/juju/3.6/3.6.8/+download/juju-3.6.8-k8s-amd64.tar.xz
+    source-type: tar
+    # Place the extracted binary at the same path as the Dockerfile
+    organize:
+      juju: usr/local/bin/juju
+    # Only keep the binary itself; discard any other files in the tarball
+    stage:
+      - usr/local/bin/juju
+
+  ca-certs:
+    plugin: nil
+    # Chisel slice — equivalent to `apt install ca-certificates`
+    # Provides the CA certificate bundle needed for TLS without the full package
+    stage-packages:
+      - ca-certificates_data
